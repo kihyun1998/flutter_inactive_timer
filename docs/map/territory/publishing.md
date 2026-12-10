@@ -14,12 +14,14 @@ and the version line. Rarely touched, irreversible when wrong.
 - **A breaking change ships a copy-pasteable migration line** in CHANGELOG and a README *Migrating to x* section (3.0.0 and 4.0.0 precedents in both files).
 - **Constraints are consumers' floors**: the root has no committed lockfile (`git ls-files` lists only `example/` and `example_cli/` lockfiles), so raising a caret narrows every consumer's resolution (#33's Dependabot rationale).
 - **Dependabot splits by what ships** (`.github/dependabot.yml`): the root is weekly with `increase-if-necessary` and one PR per dependency, because with no lockfile a PR opens only when a release falls outside a caret, and each such PR is a floor decision for consumers. `example/`, `example_cli/` and the workflow actions get one grouped PR a month, since nothing ships from them. Every PR is labelled `needs-triage` (#33).
+- **A tag push publishes.** `.github/workflows/publish.yml` calls `dart-lang/setup-dart`'s reusable `publish.yml@v1` on a `v<major>.<minor>.<patch>` tag: a dry-run, the archive, then the publish in the `pub.dev` GitHub environment, which waits for the maintainer's approval. pub.dev accepts it only because its admin page names this repository, the tag pattern `v{{version}}` and that environment, so the tag must equal `pubspec.yaml`'s `version` (dart.dev *Automated publishing*, 2026-11-18). It installs no Flutter (`use-flutter: false`), as CI does not for the package. A manual run (`workflow_dispatch`) builds and checks the archive without publishing (`test-run`).
 - Before a release, run `pub-ready`.
 
 ## Code
 - `pubspec.yaml` — `version`, `environment`, `dependencies` (`ffi`, `meta`)
 - `.pubignore`
 - `.github/dependabot.yml`
+- `.github/workflows/publish.yml`
 - `CHANGELOG.md`, `README.md` — *Migrating to …* sections
 - `LICENSE`
 
